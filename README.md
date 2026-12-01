@@ -1,14 +1,11 @@
-[![Travis Build Status](https://travis-ci.org/plus3it/join-domain-formula.svg?branch=master)](https://travis-ci.org/plus3it/join-domain-formula)
-[![AppVeyor Build Status](https://ci.appveyor.com/api/projects/status/github/plus3it/join-domain-formula?branch=master&svg=true)](https://ci.appveyor.com/project/plus3it/join-domain-formula)
-
 # join-domain-formula
 
 This project uses a [SaltStack](http://saltstack.com/community/) [formula](https://docs.saltstack.com/en/latest/topics/development/conventions/formulas.html)
 to automate the joining of a Windows or Linux system to an Active Directory (or
 compatible) domain.
 
-This formula has been tested against Windows Server 2012/2016 and Enterprise Linux
-6/7 derivatives (Red Hat, CentOS, Scientific Linux, etc.)
+This formula is tested against Windows Server 2019 and 2022 and Enterprise Linux
+8 and 9 (AlmaLinux).
 
 This formula uses data externalized via the SaltStack "[Pillar](https://docs.saltstack.com/en/latest/topics/pillar/)"
 feature. See the sections below for the data required to be present within the
@@ -74,7 +71,7 @@ $UnencryptedString = [System.Text.UnicodeEncoding]::Unicode.GetString(($AesObjec
 Output of verification should display:
 
 ```powershell
-unecrypted_password = Super secure password
+unencrypted_password = Super secure password
 ```
 
 ### Permissions required to join AD Domain
@@ -137,22 +134,24 @@ Set of parameters used for joining a AD-client to its domain:
     "/"-delimited path to the OU the computer account will be housed within.
 
 -   *`encrypted_password`*: This is an encrypted representation of the
-    `join_svc_acct` service account's password. Use `openssl`'s `aes-256-cbc`
+    `username` service account's password. Use `openssl`'s `aes-256-cbc`
     encryption option to create the encrypted-string.
 
 -   *`key`*: The string passed to `openssl` to encrypt/decrypt the
-    `join_svc_acct` service account's password.
+    `username` service account's password.
 
-### Information used configure domain-joined client's behvior
+### Information used configure domain-joined client's behavior
 
 -   *`admin_users`*: (OPTIONAL) List of users to add to the sudoers system
 -   *`admin_groups`*: (OPTIONAL) List of groups to add to the sudoers system
--   *`login_users`*: (OPTIONAL) List of users to add to SSH daemon's `AllowUsers`
-    list.  Note: all `admin_users` are automatically included in this list.
--   *`login_groups`*: (OPTIONAL) List of groups to add to SSH daemon's
-    `AllowGroups` list. Note: (OPTIONAL)all `admin_groups` are automatically
+-   *`login_users`*: (OPTIONAL) List of users to allow to log in over SSH. The
+    formula creates a group for each user and adds that group to the SSH
+    daemon's `AllowGroups` list. Note: all `admin_users` are automatically
     included in this list.
--   *`trusted_domains`*: (OPTIONAL) List of domains (within a multi-domin
+-   *`login_groups`*: (OPTIONAL) List of groups to add to SSH daemon's
+    `AllowGroups` list. Note: all `admin_groups` are automatically
+    included in this list.
+-   *`trusted_domains`*: (OPTIONAL) List of domains (within a multi-domain
     forest) to trust
 
 ### Tool used for joining client to AD domain
@@ -164,7 +163,7 @@ client-behavior should be used. Expected valid values will be 'centrify',
 'pbis' and 'sssd' are supported (though use of 'pbis' is now HIGHLY
 discouraged due to its discontinuation in late 2019).
 
--   *` ad_connector`*: (e.g., 'sssd')
+-   *`ad_connector`*: (e.g., 'sssd')
 
 ### Settings for the URI path-elements to the PBIS installer
 
@@ -217,7 +216,7 @@ This is a list of RPMs associated with the AD client. For some client-types
 of these RPMs to help determine whether the requested install should be
 performed as a new install or an upgrade (where possible).
 
-- *`connectorRpms`*:
+- *`connector_rpms`*:
 
   - RPM1
   - RPM2
@@ -231,7 +230,7 @@ formula will look for to help determine whether the requested install should
 be performed as a new install or an upgrade (where possible). This is only
 known to be required for the PBIS integration.
 
-- *`checkFiles`*:
+- *`check_files`*:
 
   - CFG1
   - CFG2
@@ -241,7 +240,7 @@ known to be required for the PBIS integration.
 ### Generating `key` and `encrypted_password` for Linux
 
 The Linux portions of the join-domain-formula make use of a reversible, AES
-256-bit ECB-encrypted string to store password data with a Salt pillar. To
+256-bit CBC-encrypted string to store password data with a Salt pillar. To
 create the reversible, crypted string, you need three things:
 
 - The `openssl` tools
