@@ -17,7 +17,7 @@ These rules always apply, even without the shared instructions:
 
 ### Purpose
 
-This formula joins a Windows or Enterprise Linux system to an Active Directory domain. The main state is `join-domain`. There is also `join-domain.clean`. Both `init.sls` and `clean.sls` choose the Windows or the Red Hat family states from the `os_family` grain. They do nothing unless the `join-domain` pillar key exists. On Enterprise Linux, the `ad_connector` pillar key selects the join tool. The default is `sssd` on release 8 and 9, and `pbis` on release 7. CI tests Enterprise Linux 8 and 9 and Windows Server 2019 and 2022.
+This formula joins a Windows or Enterprise Linux system to an Active Directory domain. The main state is `join-domain`. There is also `join-domain.clean`. `init.sls` chooses the Windows or the Red Hat family states from the `os_family` grain. `clean.sls` has only a Red Hat family branch, because there are no Windows clean states. Both do nothing unless the `join-domain` pillar key exists. On Enterprise Linux, the `ad_connector` pillar key selects the join tool. The default is `sssd` on release 8 and 9, and `pbis` on release 7. CI tests Enterprise Linux 8 and 9 and Windows Server 2019 and 2022.
 
 ### Formula-specific files
 
