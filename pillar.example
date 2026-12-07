@@ -29,46 +29,44 @@ join-domain:
     # Linux-specific pillar settings
     ################################
 
-    ## Required domain-specific settings
-    dns_name:
-    netbios_name: (PBIS-specific requirement)
-    username:
-
-    ## Mutually Exclusive Required Settings
-    encrypted_password:
-    key:
-    # or
-    password:
+    # The required settings above (dns_name, username and the password
+    # settings) apply to Linux too. Linux also needs netbios_name.
+    # netbios_name is required by PBIS and sssd.
 
     ## Optional domain-specific settings
     ad_site_name:
-    oupath:
-    admin_users:
+    #oupath:
+    #admin_users:
     admin_groups:
       - linux^admins
-    ddns server: (*NUMERIC* address of dynamic-DNS server for AD domain)
-    login_home: (PBIS and sssd each use differnt substitution-tokens - see man pages)
-    login_shell: (defaults to '/bin/bash')
+    # NUMERIC address of the dynamic-DNS server for the AD domain
+    ddns_server:
+    # PBIS and sssd each use different substitution-tokens. See the man pages.
+    #login_home:
+    # Defaults to '/bin/bash'
+    #login_shell:
     login_users:
     login_groups:
       - linux^operators
-    trusted_domains (PBIS only)
+    # PBIS only
+    trusted_domains:
       - trusted.ad.domain1
       - trusted.ad.domain2
       - ...
       - trusted.ad.domainn
 
     # For detection of naming-collisions via LDAP tools
-    ldap_tls_mode:  Provide a hint to the collision-detection script for
-                    whether to use TLS when performing lookup and deletion
-                    activities. Valid values of 'require', 'try' or 'none';
-                    default value of 'try'.
-    ldap_fatal_exit: Whether a connection-failure during search or delete
-                    operation results in the search/delete functions exiting
-                    fatally or not. Valid values of 'true' or 'false'
+    # ldap_tls_mode: Hint to the collision-detection script for whether to
+    #   use TLS when performing lookup and deletion activities. Valid values
+    #   are 'require', 'try' or 'none'. The default is 'try'.
+    ldap_tls_mode: try
+    # ldap_fatal_exit: Whether a connection-failure during a search or delete
+    #   operation exits fatally. Valid values are 'true' or 'false'. The
+    #   default is 'false'.
+    ldap_fatal_exit: 'false'
 
-    # AD-connector Tool
-    ad_connector: [pbis|sssd]
+    # AD-connector Tool: pbis or sssd
+    ad_connector: sssd
 
     # List of RPM sources to install (PBIS-only)
     connector_rpms:
